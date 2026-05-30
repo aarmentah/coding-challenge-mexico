@@ -1,0 +1,24 @@
+package com.synapsesai.marketdata.coinbase.dto;
+
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import lombok.Data;
+
+/**
+ * Coinbase heartbeats channel message used to keep subscriptions alive.
+ */
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class CoinbaseHeartbeatMessage {
+
+    private String channel;
+    private String timestamp;
+
+    @JsonProperty("sequence_num")
+    private Long sequenceNum;
+
+    private List<CoinbaseHeartbeatEvent> events;
+}

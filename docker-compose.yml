@@ -1,0 +1,181 @@
+x-spring-redis-env: &spring-redis-env
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PORT: "6379"
+
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: crypto-arbitrage-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    networks:
+      - crypto-arbitrage-net
+
+  evolution-postgres:
+    image: postgres:15-alpine
+    container_name: crypto-arbitrage-evolution-postgres
+    environment:
+      POSTGRES_DB: evolution
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: evolution
+    ports:
+      - "5433:5432"
+    volumes:
+      - evolution_postgres_data:/var/lib/postgresql/data
+    networks:
+      - crypto-arbitrage-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  evolution-api:
+    image: evoapicloud/evolution-api:latest
+    container_name: crypto-arbitrage-evolution-api
+    depends_on:
+      redis:
+        condition: service_started
+      evolution-postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_URL: http://localhost:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-CHANGE_ME_EVOLUTION_KEY}
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "true"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:evolution@evolution-postgres:5432/evolution?schema=evolution_api
+      DATABASE_CONNECTION_CLIENT_NAME: crypto_arbitrage
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/1
+      CACHE_REDIS_PREFIX_KEY: evolution_crypto_arbitrage
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+      DEL_INSTANCE: "false"
+      LANGUAGE: en
+      CONFIG_SESSION_PHONE_CLIENT: "Chrome"
+      CONFIG_SESSION_PHONE_NAME: "Chrome"
+      CONFIG_SESSION_PHONE_VERSION: "2.3000.1040457520"
+      WEB_VERSION: "2.3000.1040457520"
+      QRCODE_LIMIT: "60"
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - crypto-arbitrage-net
+
+  market-data-binance-service:
+    build:
+      context: ./market-data-binance-service
+      dockerfile: Dockerfile
+    container_name: crypto-arbitrage-market-data-binance
+    depends_on:
+      redis:
+        condition: service_started
+    ports:
+      - "8081:8081"
+    environment:
+      <<: *spring-redis-env
+    networks:
+      - crypto-arbitrage-net
+
+  market-data-kraken-service:
+    build:
+      context: ./market-data-kraken-service
+      dockerfile: Dockerfile
+    container_name: crypto-arbitrage-market-data-kraken
+    depends_on:
+      redis:
+        condition: service_started
+    ports:
+      - "8082:8082"
+    environment:
+      <<: *spring-redis-env
+    networks:
+      - crypto-arbitrage-net
+
+  market-data-coinbase-service:
+    build:
+      context: ./market-data-coinbase-service
+      dockerfile: Dockerfile
+    container_name: crypto-arbitrage-market-data-coinbase
+    depends_on:
+      redis:
+        condition: service_started
+    ports:
+      - "8085:8085"
+    environment:
+      <<: *spring-redis-env
+    networks:
+      - crypto-arbitrage-net
+
+  arbitrage-engine-service:
+    build:
+      context: ./arbitrage-engine-service
+      dockerfile: Dockerfile
+    container_name: crypto-arbitrage-arbitrage-engine
+    depends_on:
+      redis:
+        condition: service_started
+      market-data-binance-service:
+        condition: service_started
+      market-data-kraken-service:
+        condition: service_started
+      market-data-coinbase-service:
+        condition: service_started
+    ports:
+      - "8083:8083"
+    environment:
+      <<: *spring-redis-env
+    networks:
+      - crypto-arbitrage-net
+
+  whatsapp-approval-service:
+    build:
+      context: ./whatsapp-approval-service
+      dockerfile: Dockerfile
+    container_name: crypto-arbitrage-whatsapp-approval
+    depends_on:
+      redis:
+        condition: service_started
+      evolution-api:
+        condition: service_started
+    ports:
+      - "8086:8086"
+    environment:
+      <<: *spring-redis-env
+      EVOLUTION_BASE_URL: http://evolution-api:8080
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY:-CHANGE_ME_EVOLUTION_KEY}
+      EVOLUTION_INSTANCE_NAME: crypto-arbitrage
+      APPROVAL_AUTHORIZED_PHONE: ${APPROVAL_AUTHORIZED_PHONE:-5215554564075}
+    networks:
+      - crypto-arbitrage-net
+
+  execution-simulator-service:
+    build:
+      context: ./execution-simulator-service
+      dockerfile: Dockerfile
+    container_name: crypto-arbitrage-execution-simulator
+    depends_on:
+      redis:
+        condition: service_started
+      whatsapp-approval-service:
+        condition: service_started
+    ports:
+      - "8084:8084"
+    environment:
+      <<: *spring-redis-env
+      SIMULATION_APPROVAL_REQUIRED: ${SIMULATION_APPROVAL_REQUIRED:-true}
+    networks:
+      - crypto-arbitrage-net
+
+networks:
+  crypto-arbitrage-net:
+    name: crypto-arbitrage-net
+    driver: bridge
+
+volumes:
+  evolution_instances:
+  evolution_postgres_data:

@@ -1,0 +1,32 @@
+# Override para producción en VPS (DigitalOcean, etc.)
+# Uso: docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+
+services:
+  evolution-api:
+    environment:
+      SERVER_URL: ${PUBLIC_URL:-http://localhost:8080}
+    restart: unless-stopped
+
+  market-data-binance-service:
+    restart: unless-stopped
+
+  market-data-kraken-service:
+    restart: unless-stopped
+
+  market-data-coinbase-service:
+    restart: unless-stopped
+
+  arbitrage-engine-service:
+    restart: unless-stopped
+
+  whatsapp-approval-service:
+    restart: unless-stopped
+
+  execution-simulator-service:
+    restart: unless-stopped
+
+  redis:
+    restart: unless-stopped
+
+  evolution-postgres:
+    restart: unless-stopped

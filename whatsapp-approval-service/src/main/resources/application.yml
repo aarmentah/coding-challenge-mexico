@@ -1,0 +1,36 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: whatsapp-approval-service
+  docker:
+    compose:
+      enabled: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+arbitrage:
+  topic:
+    opportunity: arbitrage.opportunity
+  redis-subscriber:
+    enabled: true
+
+trade:
+  topic:
+    approved: trade.approved
+    rejected: trade.rejected
+
+approval:
+  expiration-minutes: 5
+  authorized-phone: "5215554564075"
+  default-language: "es-MX"
+
+evolution:
+  base-url: "http://localhost:8080"
+  instance-name: "crypto-arbitrage"
+  api-key: "CHANGE_ME"
+  endpoints:
+    send-message: "/message/sendText/{instanceName}"

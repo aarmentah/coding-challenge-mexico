@@ -1,0 +1,53 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: execution-simulator-service
+  docker:
+    compose:
+      enabled: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+arbitrage:
+  topic:
+    opportunity: arbitrage.opportunity
+  redis-subscriber:
+    enabled: true
+
+trade:
+  topic:
+    approved: trade.approved
+    rejected: trade.rejected
+    simulated: trade.simulated
+  redis-subscriber:
+    enabled: true
+
+simulation:
+  approval-required: true
+  base-symbol: BTC
+  quote-assets:
+    BINANCE: USDT
+    KRAKEN: USD
+    COINBASE: USD
+  max-trades-in-memory: 200
+  valuation:
+    btc-price-usd: 74000
+  demo:
+    default-fee:
+      BINANCE: 0.001
+      KRAKEN: 0.001
+      COINBASE: 0.0012
+  wallets:
+    BINANCE:
+      BTC: 2.0
+      USDT: 100000
+    KRAKEN:
+      BTC: 2.0
+      USD: 100000
+    COINBASE:
+      BTC: 2.0
+      USD: 100000

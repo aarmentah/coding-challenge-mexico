@@ -1,0 +1,32 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: arbitrage-engine-service
+  docker:
+    compose:
+      enabled: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+market:
+  topic:
+    ticker: market.ticker
+
+arbitrage:
+  topic:
+    opportunity: arbitrage.opportunity
+  default-volume: 0.01
+  default-fee: 0.001
+  minimum-net-profit: 0.00
+  base-symbol: BTC
+  deduplication-window-ms: 1000
+  fee:
+    BINANCE: 0.001
+    KRAKEN: 0.001
+    COINBASE: 0.0012
+  redis-subscriber:
+    enabled: true

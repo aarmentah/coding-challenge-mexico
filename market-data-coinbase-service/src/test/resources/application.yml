@@ -1,0 +1,9 @@
+coinbase:
+  websocket:
+    auto-start: false
+
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379

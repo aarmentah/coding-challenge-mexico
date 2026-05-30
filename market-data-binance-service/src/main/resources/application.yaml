@@ -1,0 +1,24 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: market-data-binance-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+market:
+  topic:
+    ticker: market.ticker
+
+binance:
+  websocket:
+    url: wss://stream.binance.com:9443/ws/btcusdt@bookTicker
+    auto-start: true
+  exchange: BINANCE
+  symbol: BTCUSDT
+  reconnect:
+    initial-delay-ms: 1000
+    max-delay-ms: 30000

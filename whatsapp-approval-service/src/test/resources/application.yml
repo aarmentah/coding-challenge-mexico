@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: whatsapp-approval-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+arbitrage:
+  redis-subscriber:
+    enabled: false
+
+trade:
+  topic:
+    approved: trade.approved
+    rejected: trade.rejected
+
+approval:
+  expiration-minutes: 5
+  authorized-phone: "5210000000000"
+  default-language: "es-MX"
+
+evolution:
+  base-url: "http://localhost:8080"
+  instance-name: "crypto-arbitrage"
+  api-key: "test-key"
+  endpoints:
+    send-message: "/message/sendText/{instanceName}"

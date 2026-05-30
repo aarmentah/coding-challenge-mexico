@@ -1,0 +1,31 @@
+# Secrets — nunca commitear
+.env
+.env.local
+.env.*.local
+
+# WhatsApp QR generado localmente
+whatsapp-qr.html
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Docker / runtime
+docker-compose.override.yml
+
+# Flutter / Dart (por si se ejecuta desde raíz)
+.dart_tool/
+.pub-cache/
+.pub/
+
+# Backups locales
+*.tar.gz
+evolution-instances-backup.tar.gz

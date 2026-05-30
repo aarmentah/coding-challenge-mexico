@@ -1,0 +1,25 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: market-data-kraken-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+market:
+  topic:
+    ticker: market.ticker
+
+kraken:
+  websocket:
+    url: wss://ws.kraken.com/v2
+    auto-start: true
+  exchange: KRAKEN
+  symbol: BTC/USD
+  normalized-symbol: BTCUSD
+  reconnect:
+    initial-delay-ms: 1000
+    max-delay-ms: 30000

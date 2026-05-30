@@ -1,0 +1,32 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: market-data-coinbase-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+coinbase:
+  websocket:
+    url: wss://advanced-trade-ws.coinbase.com
+    auto-start: true
+  exchange: COINBASE
+  product-id: BTC-USD
+  normalized-symbol: BTCUSD
+  channel: ticker
+  reconnect:
+    initial-delay-ms: 1000
+    max-delay-ms: 30000
+
+market:
+  topic:
+    ticker: market.ticker
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
