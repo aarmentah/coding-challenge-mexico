@@ -999,3 +999,27 @@ Cada microservicio es un proyecto Maven independiente con su propio `./mvnw` y `
 - El simulador resuelve exchanges y quote assets desde `simulation.wallets` y `simulation.quote-assets`; `POST /simulation/test/opportunity` permite pruebas manuales.
 - Redis DB 0: Pub/Sub microservicios. Redis DB 1: cache Evolution API (prefijo `evolution_crypto_arbitrage`).
 - Si no tienes `jq` instalado, omite `| jq` en los curls; la respuesta será JSON crudo.
+
+---
+
+## Explicación del proyecto
+
+Este repositorio implementa el **Coding Challenge México**: un sistema de arbitraje Bitcoin con arquitectura de microservicios, aprobación humana por WhatsApp y un dashboard web para monitorear oportunidades, trades simulados y métricas de P&L.
+
+**Flujo resumido:**
+
+1. Los servicios de **market data** consumen precios en tiempo real (WebSocket) de Binance, Kraken y Coinbase.
+2. El **motor de arbitraje** detecta spreads rentables entre exchanges y publica oportunidades en Redis.
+3. El servicio de **WhatsApp** notifica al operador y espera respuesta (`SI {id}` / `NO {id}`).
+4. El **simulador** ejecuta o rechaza el trade según la aprobación, actualizando wallets ficticias y el dashboard.
+
+Para una guía más detallada — contexto del reto, decisiones de diseño, despliegue en producción, flujos de prueba y notas operativas — consulta la documentación extendida en Notion (enlace abajo).
+
+---
+
+## 📖 Documentación completa en Notion
+
+> **Sitio del proyecto (Coding Challenge México)**  
+> Guía extendida con explicación del reto, arquitectura, deploy y uso del sistema.
+>
+> 👉 **[https://aarmentah.notion.site/CODING-CHALLENGE-MEXICO-36f7ec9ee1cb805a8adce21de0acd552](https://aarmentah.notion.site/CODING-CHALLENGE-MEXICO-36f7ec9ee1cb805a8adce21de0acd552)**
